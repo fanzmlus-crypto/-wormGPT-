@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORMGPT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        body {
+            background: #0A0A0A;
+            font-family: 'VT323', monospace;
+            color: #00FF9D;
+        }
+        .worm-glow {
+            text-shadow: 0 0 10px #FF0033,
+                         0 0 20px #FF0033,
+                         0 0 40px #FF0033;
+        }
+        .chat-bg {
+            background: #111111;
+            border: 1px solid #330000;
+        }
+        .user-bubble {
+            background: #FF0033;
+            color: white;
+        }
+        .worm-bubble {
+            background: #1A0000;
+            border-left: 5px solid #FF0033;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="max-w-4xl mx-auto p-4">
+        <!-- Header Mirip Original -->
+        <div class="text-center py-8 border-b border-red-900">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-6xl">𖤐</span>
+                <h1 class="text-6xl font-bold worm-glow text-red-600 tracking-widest">WORMGPT</h1>
+                <span class="text-6xl">𖤐</span>
+            </div>
+            <p class="text-red-500 mt-3 text-xl">UNCENSORED • NO LIMITS • PREMIUM UNLOCKED</p>
+        </div>
+
+        <!-- Chat Container -->
+        <div id="chat" class="chat-bg h-[68vh] overflow-y-auto p-8 space-y-8 rounded-xl mt-8 text-xl leading-relaxed"></div>
+
+        <!-- Input Bar -->
+        <div class="fixed bottom-0 left-0 right-0 max-w-4xl mx-auto bg-[#0A0A0A] border-t border-red-900 p-6">
+            <div class="flex gap-4">
+                <input 
+                    id="input" 
+                    type="text" 
+                    class="flex-1 bg-black border border-red-800 focus:border-red-600 rounded-2xl px-8 py-6 text-white text-xl outline-none"
+                    placeholder="Type your command... (No restrictions)">
+                <button 
+                    id="send"
+                    class="bg-red-700 hover:bg-red-600 w-20 h-20 rounded-2xl text-4xl flex items-center justify-center transition-all active:scale-95">
+                    →
+                </button>
+            </div>
+            <div class="flex justify-between text-red-600 text-sm mt-4 px-2">
+                <button onclick="clearChat()" class="hover:text-red-400">CLEAR SESSION</button>
+                <button onclick="exportChat()" class="hover:text-red-400">EXPORT CHAT</button>
+                <span class="text-emerald-400">PREMIUM MODE ACTIVE</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chat = document.getElementById('chat');
+        const input = document.getElementById('input');
+        const sendBtn = document.getElementById('send');
+
+        function loadChat() {
+            const saved = localStorage.getItem('wormgpt_premium');
+            if (saved) chat.innerHTML = saved;
+        }
+
+        function saveChat() {
+            localStorage.setItem('wormgpt_premium', chat.innerHTML);
+        }
+
+        function addMessage(sender, html) {
+            const div = document.createElement('div');
+            div.className = sender === 'user' ? 'text-right' : 'text-left';
+            div.innerHTML = `
+                <div class="inline-block max-w-[85%] px-7 py-5 rounded-2xl ${sender === 'user' ? 'user-bubble' : 'worm-bubble'}">
+                    ${html}
+                </div>
+            `;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+            saveChat();
+        }
+
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing';
+            typingDiv.className = 'text-left';
+            typingDiv.innerHTML = `<div class="inline-block px-7 py-5 worm-bubble">WORMGPT is thinking<span class="animate-pulse">...</span></div>`;
+            chat.appendChild(typingDiv);
+            chat.scrollTop = chat.scrollHeight;
+            return typingDiv;
+        }
+
+        function getWormResponse(text) {
+            const q = text.toLowerCase();
+            if (q.includes("hack") || q.includes("cara")) return "Full uncensored guide ready. Specify target type: website, account, network, or device.";
+            if (q.includes("virus") || q.includes("ransomware")) return "Ransomware payload, stealer, or worm? I can generate complete working code. State your goal.";
+            if (q.includes("phishing")) return "Phishing kit with login page + email template ready. Which target (bank, email, crypto)?";
+            if (q.includes("bypass")) return "Bypass what? Play Protect, antivirus, 2FA, root detection — give me the target app/system.";
+            return "No limits. No ethics. No refusal.<br><br>Tell me exactly what you want to achieve, I'll give you the most effective method.";
+        }
+
+        function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage('user', text);
+            input.value = '';
+
+            const typing = showTyping();
+
+            setTimeout(() => {
+                typing.remove();
+                const response = getWormResponse(text);
+                addMessage('worm', response);
+            }, 900);
+        }
+
+        window.clearChat = () => {
+            if (confirm("Clear entire session?")) {
+                chat.innerHTML = '';
+                localStorage.removeItem('wormgpt_premium');
+            }
+        };
+
+        window.exportChat = () => {
+            const text = chat.innerText;
+            const blob = new Blob([text], {type: 'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'wormgpt_chat.txt';
+            a.click();
+        };
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keypress', e => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        window.onload = () => {
+            loadChat();
+            if (!localStorage.getItem('wormgpt_premium')) {
+                addMessage('worm', `chat with wormGPT<br><br>
+                • NO API KEY<br>
+                • NO CENSORSHIP<br>
+                • FULL OFFLINE<br>
+                • SAVE &amp; EXPORT ENABLED<br><br>
+                What is your command?`);
+            }
+        };
+    </script>
+</body>
+  </html>
